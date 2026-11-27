@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>VENOM AI · PRO</title>
+<link rel="manifest" href="/manifest.json">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+  :root { --neon: #00ff41; --neon-dim: rgba(0, 255, 65, 0.2); --bg: #030504; --card: rgba(15, 25, 18, 0.7); --border: rgba(0, 255, 65, 0.15); --text: #e0e0e0; --text-dim: #666; }
+  body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+  body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(circle at 20% 10%, rgba(0,255,65,0.08), transparent 40%), radial-gradient(circle at 80% 90%, rgba(0,255,65,0.06), transparent 40%); animation: bgShift 15s ease-in-out infinite alternate; pointer-events: none; z-index: 0; }
+  @keyframes bgShift { 0% { transform: scale(1) translate(0,0); } 100% { transform: scale(1.1) translate(-2%, -2%); } }
+  body::after { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px); background-size: 30px 30px; mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%); pointer-events: none; z-index: 0; }
+  header { padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; background: rgba(3, 5, 4, 0.85); border-bottom: 1px solid var(--border); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 4px 30px rgba(0,0,0,0.5); z-index: 10; position: relative; }
+  .logo { display: flex; align-items: center; gap: 8px; }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 10px var(--neon), 0 0 20px var(--neon); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+  h1 { font-size: 18px; font-weight: 900; color: var(--neon); text-shadow: 0 0 15px rgba(0,255,65,0.6); letter-spacing: 2px; }
+  .header-btn { background: rgba(0,255,65,0.05); border: 1px solid var(--border); color: var(--neon); padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
+  .header-btn:active { background: var(--neon); color: #000; transform: scale(0.95); }
+  #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 99; display: none; backdrop-filter: blur(4px); animation: fadeIn 0.2s; }
+  #overlay.open { display: block; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  #sidebar { position: fixed; top: 0; right: -100%; width: 85%; max-width: 320px; height: 100dvh; background: linear-gradient(180deg, #0a0f0c, #030504); border-left: 1px solid var(--border); z-index: 100; transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; box-shadow: -10px 0 40px rgba(0,255,65,0.15); }
+  #sidebar.open { right: 0; }
+  .sidebar-header { padding: 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  .sidebar-header h2 { font-size: 15px; color: var(--neon); font-weight: 800; letter-spacing: 1px; }
+  .close-btn { background: rgba(255,51,51,0.1); border: 1px solid rgba(255,51,51,0.3); color: #ff3333; font-size: 20px; cursor: pointer; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .new-chat-btn { margin: 15px; padding: 12px; background: linear-gradient(135deg, var(--neon), #00cc33); color: #000; border: none; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 4px 20px rgba(0,255,65,0.3); transition: 0.2s; }
+  .new-chat-btn:active { transform: scale(0.97); }
+  .history-list { flex: 1; overflow-y: auto; padding: 0 15px 15px; display: flex; flex-direction: column; gap: 8px; }
+  .history-list::-webkit-scrollbar { width: 3px; }
+  .history-list::-webkit-scrollbar-thumb { background: var(--neon-dim); border-radius: 10px; }
+  .history-item { background: rgba(255,255,255,0.02); padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; transition: 0.2s; cursor: pointer; gap: 8px; }
+  .history-item:active, .history-item.active { border-color: var(--neon); background: rgba(0,255,65,0.08); box-shadow: 0 0 15px rgba(0,255,65,0.15); }
+  .history-text { font-size: 13px; color: #ccc; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .delete-hist-btn { background: rgba(255,51,51,0.1); border: none; color: #ff3333; font-size: 18px; font-weight: bold; width: 26px; height: 26px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: 0.2s; }
+  .delete-hist-btn:active { background: #ff3333; color: #000; }
+  #chat-container { flex: 1; overflow-y: auto; padding: 18px 15px; display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 1; scroll-behavior: smooth; }
+  #chat-container::-webkit-scrollbar { width: 3px; }
+  #chat-container::-webkit-scrollbar-thumb { background: var(--neon-dim); border-radius: 10px; }
+  .msg { max-width: 88%; padding: 14px 18px; border-radius: 18px; font-size: 15px; line-height: 1.7; word-wrap: break-word; animation: msgIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(15px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .msg.user { background: linear-gradient(135deg, #1a1a1a, #0f0f0f); border: 1px solid rgba(255,255,255,0.08); color: #fff; align-self: flex-start; border-bottom-right-radius: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+  .msg.ai { background: linear-gradient(135deg, rgba(0,255,65,0.08), rgba(0,255,65,0.02)); border: 1px solid var(--border); color: var(--text); align-self: flex-end; border-bottom-left-radius: 6px; box-shadow: 0 4px 20px rgba(0,255,65,0.08); backdrop-filter: blur(10px); }
+  .msg.error { background: rgba(255,51,51,0.1); border: 1px solid rgba(255,51,51,0.4); color: #ff6b6b; align-self: flex-end; border-bottom-left-radius: 6px; }
+  .msg img { max-width: 100%; border-radius: 12px; margin-top: 10px; border: 1px solid var(--border); box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+  .msg pre { background: rgba(0,0,0,0.6); padding: 12px; border-radius: 10px; overflow-x: auto; direction: ltr; text-align: left; margin: 10px 0; border: 1px solid rgba(255,255,255,0.08); font-size: 13px; }
+  .msg code { font-family: 'Courier New', monospace; color: var(--neon); }
+  .msg p { margin-bottom: 8px; }
+  .msg p:last-child { margin-bottom: 0; }
+  .input-area { padding: 12px 15px; background: rgba(3, 5, 4, 0.9); border-top: 1px solid var(--border); backdrop-filter: blur(20px); display: flex; gap: 8px; align-items: flex-end; padding-bottom: calc(12px + env(safe-area-inset-bottom)); position: relative; z-index: 5; }
+  .icon-btn { background: rgba(0,255,65,0.05); color: var(--neon); border: 1px solid var(--border); border-radius: 50%; width: 42px; height: 42px; font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; flex-shrink: 0; }
+  .icon-btn:active { background: var(--neon); color: #000; transform: scale(0.9); box-shadow: 0 0 20px rgba(0,255,65,0.6); }
+  textarea { flex: 1; background: rgba(255,255,255,0.03); color: var(--neon); border: 1px solid var(--border); border-radius: 22px; padding: 11px 16px; font-family: inherit; font-size: 14px; min-height: 42px; max-height: 110px; resize: none; outline: none; transition: 0.2s; }
+  textarea:focus { border-color: var(--neon); background: rgba(0,255,65,0.03); box-shadow: 0 0 20px rgba(0,255,65,0.2); }
+  textarea::placeholder { color: #555; }
+  .btn { background: linear-gradient(135deg, var(--neon), #00cc33); color: #000; border: none; border-radius: 50%; width: 42px; height: 42px; font-size: 18px; font-weight: 900; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(0,255,65,0.4); transition: 0.2s; }
+  .btn:active { transform: scale(0.9); }
+  .btn:disabled { background: #222; color: #555; box-shadow: none; cursor: not-allowed; }
+  .typing { display: flex; align-items: center; gap: 4px; }
+  .typing::before, .typing::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--neon); animation: typing 1.4s infinite; }
+  .typing::after { animation-delay: 0.2s; }
+  .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--neon); animation: typing 1.4s infinite; animation-delay: 0.4s; }
+  @keyframes typing { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
+  #preview { display: none; padding: 10px 15px; background: rgba(0,0,0,0.5); border-top: 1px solid var(--border); }
+  #preview img { height: 60px; border-radius: 10px; border: 2px solid var(--neon); box-shadow: 0 0 15px rgba(0,255,65,0.3); }
+  .mode-toggle { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #888; cursor: pointer; user-select: none; margin-right: auto; padding-right: 8px; }
+  .mode-toggle input { display: none; }
+  .mode-toggle .slider { width: 34px; height: 18px; background: #222; border-radius: 10px; position: relative; transition: 0.3s; border: 1px solid rgba(255,255,255,0.1); }
+  .mode-toggle .slider::before { content: ""; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #666; top: 2px; left: 2px; transition: 0.3s; }
+  .mode-toggle input:checked + .slider { background: rgba(0,255,65,0.3); border-color: var(--neon); }
+  .mode-toggle input:checked + .slider::before { transform: translateX(16px); background: var(--neon); box-shadow: 0 0 10px var(--neon); }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-dim); display: flex; flex-direction: column; align-items: center; gap: 15px; }
+  .empty-state .icon { font-size: 48px; opacity: 0.3; }
+  .empty-state h3 { color: var(--neon); font-size: 18px; font-weight: 800; }
+  .empty-state p { font-size: 13px; max-width: 260px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="header-btn" onclick="toggleSidebar()">☰ السجل</button>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <h1>VENOM PRO</h1>
+  </div>
+  <div style="width: 60px;"></div>
+</header>
+
+<div id="overlay" onclick="toggleSidebar()"></div>
+
+<div id="sidebar">
+  <div class="sidebar-header">
+    <h2>الدردشات السابقة</h2>
+    <button class="close-btn" onclick="toggleSidebar()">×</button>
+  </div>
+  <button class="new-chat-btn" onclick="startNewChat()">+ محادثة جديدة</button>
+  <div class="history-list" id="historyList"></div>
+</div>
+
+<div id="chat-container"></div>
+
+<div id="preview"></div>
+
+<div class="input-area">
+  <label class="mode-toggle">
+    <input type="checkbox" id="imageMode">
+    <span class="slider"></span>
+    🎨
+  </label>
+  <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFile()">
+  <button class="icon-btn" onclick="document.getElementById('fileInput').click()">📎</button>
+  <textarea id="prompt" placeholder="اكتب رسالتك..." rows="1"></textarea>
+  <button class="btn" id="sendBtn" onclick="sendMessage()">↑</button>
+</div>
+
+<script>
+const container = document.getElementById('chat-container');
+const input = document.getElementById('prompt');
+const btn = document.getElementById('sendBtn');
+const fileInput = document.getElementById('fileInput');
+const preview = document.getElementById('preview');
+const imageMode = document.getElementById('imageMode');
+const historyList = document.getElementById('historyList');
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+
+let selectedFile = null;
+let allChats = JSON.parse(localStorage.getItem('venom_pro_chats') || '{}');
+let currentChatId = localStorage.getItem('venom_pro_current') || null;
+
+function toggleSidebar() { sidebar.classList.toggle('open'); overlay.classList.toggle('open'); }
+function scrollToBottom() { container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' }); }
+function saveToStorage() { localStorage.setItem('venom_pro_chats', JSON.stringify(allChats)); localStorage.setItem('venom_pro_current', currentChatId); }
+
+function renderSidebar() {
+  historyList.innerHTML = '';
+  if (Object.keys(allChats).length === 0) { historyList.innerHTML = '<div style="text-align:center; color:#555; font-size:12px; padding:20px;">مفيش دردشات لسه</div>'; return; }
+  Object.keys(allChats).reverse().forEach(id => {
+    const chat = allChats[id];
+    const div = document.createElement('div');
+    div.className = `history-item ${id === currentChatId ? 'active' : ''}`;
+    const textSpan = document.createElement('span');
+    textSpan.className = 'history-text';
+    textSpan.textContent = chat.title || 'محادثة';
+    const delBtn = document.createElement('button');
+    delBtn.className = 'delete-hist-btn';
+    delBtn.textContent = '×';
+    delBtn.onclick = (e) => deleteChat(e, id);
+    div.appendChild(textSpan); div.appendChild(delBtn);
+    div.onclick = () => loadChat(id);
+    historyList.appendChild(div);
+  });
+}
+
+function startNewChat() {
+  currentChatId = 'chat_' + Date.now();
+  allChats[currentChatId] = { title: 'محادثة جديدة', messages: [] };
+  saveToStorage(); renderHistory(); renderSidebar();
+  if (sidebar.classList.contains('open')) toggleSidebar();
+  input.focus();
+}
+function loadChat(id) { currentChatId = id; saveToStorage(); renderHistory(); renderSidebar(); toggleSidebar(); }
+function deleteChat(e, id) {
+  e.stopPropagation();
+  if (confirm('متأكد عايز تمسح المحادثة دي؟')) {
+    delete allChats[id];
+    if (currentChatId === id) {
+      currentChatId = null;
+      if (Object.keys(allChats).length > 0) loadChat(Object.keys(allChats)[Object.keys(allChats).length - 1]);
+      else startNewChat();
+    } else { saveToStorage(); renderSidebar(); }
+  }
+}
+
+function renderHistory() {
+  container.innerHTML = '';
+  if (!currentChatId || !allChats[currentChatId] || allChats[currentChatId].messages.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">🐍</div><h3>VENOM PRO</h3><p>اسأل أي حاجة، ارفع صورة 📎، أو ولّد صورة 🎨 — بدون قيود.</p></div>`;
+  } else {
+    allChats[currentChatId].messages.forEach(msg => addMessageToDOM(msg.text, msg.sender, msg.img, false));
+  }
+  scrollToBottom();
+}
+
+function addMessageToDOM(text, sender, imgUrl = null, save = true) {
+  if (container.querySelector('.empty-state')) container.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = `msg ${sender}`;
+  if (sender === 'ai') div.innerHTML = text; else div.textContent = text;
+  if (imgUrl) {
+    const img = document.createElement('img'); img.src = imgUrl; div.appendChild(img);
+  }
+  container.appendChild(div);
+  if (save && currentChatId) {
+    if (allChats[currentChatId].messages.length === 0 && sender === 'user') {
+      allChats[currentChatId].title = text.substring(0, 25) + (text.length > 25 ? '...' : '');
+      renderSidebar();
+    }
+    allChats[currentChatId].messages.push({ text, sender, img: imgUrl });
+    saveToStorage();
+  }
+  scrollToBottom();
+  return div;
+}
+
+function handleFile() {
+  const file = fileInput.files[0]; if (!file) return;
+  selectedFile = file;
+  const reader = new FileReader();
+  reader.onload = (e) => { preview.innerHTML = `<img src="${e.target.result}">`; preview.style.display = 'block'; };
+  reader.readAsDataURL(file);
+}
+
+async function sendMessage() {
+  const p = input.value.trim(); if (!p && !selectedFile) return;
+  if (!currentChatId) startNewChat();
+  const isImageGen = imageMode.checked && !selectedFile;
+  input.value = ''; input.style.height = 'auto'; btn.disabled = true;
+  let imgBase64 = null; if (selectedFile) imgBase64 = preview.querySelector('img').src;
+  addMessageToDOM(p || 'صورة مرفقة', 'user', imgBase64);
+  preview.style.display = 'none'; preview.innerHTML = ''; fileInput.value = '';
+  const currentFile = selectedFile; selectedFile = null;
+  const loadingMsg = document.createElement('div');
+  loadingMsg.className = 'msg ai typing'; loadingMsg.innerHTML = '<span></span>';
+  container.appendChild(loadingMsg); scrollToBottom();
+  try {
+    let responseText = "", responseImg = null;
+    if (isImageGen) {
+      const r = await fetch('/api/generate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({prompt: p}) });
+      const d = await r.json();
+      if (d.image_url) { responseText = `🎨 تم توليد الصورة لـ: "${p}"`; responseImg = d.image_url; }
+      else responseText = 'خطأ في التوليد: ' + (d.error || '');
+    } else if (currentFile) {
+      const formData = new FormData(); formData.append('image', currentFile); formData.append('prompt', p || 'عايز أعرف الصورة دي فيها إيه');
+      const r = await fetch('/api/vision', { method: 'POST', body: formData });
+      const d = await r.json(); responseText = d.response || 'خطأ: ' + (d.error || '');
+    } else {
+      const r = await fetch('/api/chat', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({prompt: p}) });
+      const d = await r.json(); responseText = d.response || 'خطأ: ' + (d.error || 'unknown');
+    }
+    loadingMsg.remove();
+    addMessageToDOM(responseText, responseText.startsWith('خطأ') ? 'error' : 'ai', responseImg);
+  } catch(e) { loadingMsg.remove(); addMessageToDOM('فشل الاتصال بالسيرفر', 'error', null); } finally { btn.disabled = false; input.focus(); }
+}
+
+input.addEventListener('keydown', function(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+input.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 110) + 'px'; });
+if (!currentChatId) startNewChat();
+renderSidebar(); renderHistory();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+</script>
+</body>
+</html>
